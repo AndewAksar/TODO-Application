@@ -2,7 +2,20 @@
 
 ## Status
 
-Planned.
+In Progress.
+
+The repository contains CI jobs `checks`, `integration` (PostgreSQL),
+`migration-check`, and `docker-smoke`, plus the GHCR publishing job
+`publish-image` in `.github/workflows/ci.yml`. Rehearsal and production
+deployment workflows and the [CI/CD runbook](../runbooks/deployment/ci_cd.md)
+are present.
+
+This records implemented configuration, not verified workflow execution.
+Successful production deployment and operation on a VPS have not been
+confirmed. The task is not Completed; its acceptance criteria still require
+end-to-end deployment verification.
+
+The sections below retain the original baseline, goals, and implementation plan.
 
 ## Goal
 
@@ -411,7 +424,7 @@ Across the complete Task 070 implementation, expected writable areas may include
 * deployment runbooks;
 * `README.md`;
 * `ROADMAP.md`;
-* `docs/tasks/000-index.md`;
+* `docs/tasks/000_index.md`;
 * `docs/tasks/070_ci_cd_pipeline_foundation.md`;
 * ADR files when an architecture decision requires one.
 
@@ -607,7 +620,7 @@ At minimum review:
 * `ROADMAP.md`
 * `docs/architecture/`
 * `docs/runbooks/`
-* `docs/tasks/000-index.md`
+* `docs/tasks/000_index.md`
 * this task file
 * relevant security documentation
 * ADRs

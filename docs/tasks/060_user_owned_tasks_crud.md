@@ -74,7 +74,7 @@ Allowed areas:
 * `.env.example`
 * `infra/nginx/nginx.conf`
 * `README.md`
-* `docs/tasks/000-index.md`
+* `docs/tasks/000_index.md`
 * `docs/tasks/060_user_owned_tasks_crud.md`
 
 Expected new API routes:

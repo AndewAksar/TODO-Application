@@ -22,11 +22,11 @@ These tests answer questions such as:
 - does delete return an empty `204` response.
 
 FastAPI OpenAPI is the formal machine-readable HTTP contract. Human semantic
-rules for tasks are documented in `docs/api/tasks.md`.
+rules for tasks are documented in [Tasks API semantics](../../docs/api/tasks.md).
 
 ## Planned event/schema contracts
 
-**Status: Planned.** Task 070 is expected to establish machine-readable event
+**Status: Planned.** Task 080 is expected to establish machine-readable event
 schemas and their positive/negative validation tests. The proposed
 human-readable material is under `docs/contracts/events/`; target JSON Schema
 paths under `services/shared/schemas/events/` do not exist yet.

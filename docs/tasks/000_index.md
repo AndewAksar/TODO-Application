@@ -12,15 +12,20 @@ do not replace current architecture, API documentation, or accepted ADRs.
   - unit and HTTP contract tests;
   - real PostgreSQL integration-test layer.
 
+## In progress
+
+- 070 — [CI/CD Pipeline Foundation](070_ci_cd_pipeline_foundation.md) (`Status: In Progress`)
+  - CI validation, GHCR publishing, deployment workflows, and runbook are present;
+  - successful production deployment on a VPS is not confirmed.
+
 ## Next planned task
 
-- 070 — [070_ci_cd_pipeline_foundation](080_domain_event_contracts.md) (`Status: Planned`)
+- 080 — [Domain Event Contracts](080_domain_event_contracts.md) (`Status: Planned`)
 
 ## Reserved future task files
 
 The following files are empty reservations and are not implemented features:
 
-- 080 - domain event contracts
 - 090 — API Kafka producer
 - 100 — API outbox pattern
 - 110 — Scheduler daily digest flow

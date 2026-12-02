@@ -12,7 +12,7 @@ historical implementation records, and future plans.
 
 ## API
 
-- [Tasks CRUD semantics](api/tasks.md)
+- [Tasks CRUD semantics](docs/api/tasks.md)
 - FastAPI Swagger at `/docs` is the formal machine-readable contract for
   implemented HTTP endpoints.
 
@@ -21,7 +21,10 @@ historical implementation records, and future plans.
 - [Task index](tasks/000_index.md)
 - [Task 050 — JWT authentication](tasks/050_auth_jwt.md)
 - [Task 060 — User-owned tasks CRUD](tasks/060_user_owned_tasks_crud.md)
-- [Task 070 — planned domain event contracts](tasks/080_domain_event_contracts.md)
+- [Task 070 — CI/CD Pipeline Foundation](tasks/070_ci_cd_pipeline_foundation.md) —
+  In Progress; deployment configuration exists, successful production deployment
+  is not confirmed.
+- [Task 080 — Domain Event Contracts](tasks/080_domain_event_contracts.md) — Planned.
 
 Task documents preserve implementation history. They do not replace current
 architecture or API documentation.
@@ -67,8 +70,9 @@ redirects to the canonical `runbooks/jwt/` guides.
 - [Event compatibility rules](contracts/events/rules.md)
 - [Planned topic layout](contracts/events/topics.md)
 
-Event documentation is planned until Task 070 supplies and validates the
-machine-readable schemas and runtime producers/consumers.
+Task 080 is planned to supply machine-readable event contracts and contract
+tests. Runtime producers and consumers belong to subsequent tasks and are not
+yet implemented.
 
 ## Roadmap and historical specifications
 

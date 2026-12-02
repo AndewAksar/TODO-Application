@@ -45,4 +45,4 @@ does not change the accepted integer strategy for User and Task entity IDs.
 The intended human-readable contracts are under `docs/contracts/events/`.
 Their target machine-readable location is
 `services/shared/schemas/events/`, which does not exist yet and is expected to
-be addressed by Task 070.
+be addressed by Task 080.

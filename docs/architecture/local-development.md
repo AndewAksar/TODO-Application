@@ -83,9 +83,22 @@ Host-side variants are `make test-local`, `test-local-unit`,
 `typecheck-local`. Every local test target requires `DATABASE_URL`; use the
 dedicated test database for integration execution.
 
-## Current CI limitation
+## Current CI
 
-A dedicated job that provisions `postgres-test`, applies Alembic, and runs the
-PostgreSQL integration marker is planned but not yet implemented. Current
-workflow behavior is documented in `.github/README.md` and must not be treated
-as the target CI separation.
+The [CI workflow](../../.github/workflows/ci.yml) defines:
+
+- `checks`: Ruff lint and format checks, mypy, and database-independent tests
+  (excluding `integration` and `flaky` markers);
+- `integration`: `make test-integration`, which provisions `postgres-test`,
+  applies Alembic migrations, and runs PostgreSQL integration tests against
+  the dedicated `todo_test` database and user;
+- `migration-check`: applies Alembic migrations to a clean development
+  PostgreSQL volume;
+- `docker-smoke`: validates Compose configuration, builds and starts the runtime
+  stack, waits for services, and checks API/Nginx HTTP and unauthenticated access;
+- `publish-image`: publishes the API runtime image to GHCR with the full commit
+  SHA tag, only on pushes to `main` after all four validation jobs succeed.
+
+These are configured responsibilities; successful execution of all jobs was
+not verified during this documentation cleanup. See the
+[CI overview](../../.github/README.md) for workflow details.
