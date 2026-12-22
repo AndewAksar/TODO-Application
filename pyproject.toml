@@ -62,6 +62,7 @@ test = [
     "pytest",
     "pytest-asyncio",
     "httpx",
+    "jsonschema-rs==0.64.1",
 ]
 
 [tool.ruff]
