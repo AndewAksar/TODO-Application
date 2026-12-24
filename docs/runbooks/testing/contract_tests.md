@@ -2,57 +2,146 @@
 
 ## Status: Current
 
-Contract tests protect observable interfaces without requiring a real database
-or broker. The repository has two contract categories with different sources
-of truth.
+Contract tests protect observable interfaces and communication
+boundaries between application components.
 
-## Implemented HTTP adapter contracts
+The repository implements two categories of contract tests:
 
-Current tests under `tests/contract/` exercise FastAPI routing, dependencies,
-Pydantic validation, request/response behavior, status codes, and translation
-of service errors. They use `TestClient`, override auth/session dependencies,
-and replace service persistence calls where appropriate.
+- HTTP adapter contracts;
+- domain and integration event contracts.
 
-These tests answer questions such as:
+Both categories are designed to remain independent of real
+PostgreSQL and Kafka instances.
 
-- does a protected route reject missing credentials;
-- does the route pass `current_user.id` rather than client ownership;
-- do schemas reject forbidden/invalid fields;
-- are not-found and infrastructure errors mapped to the documented HTTP status;
-- does delete return an empty `204` response.
+## HTTP Adapter Contracts
 
-FastAPI OpenAPI is the formal machine-readable HTTP contract. Human semantic
-rules for tasks are documented in `docs/api/tasks.md`.
+Tests under `tests/contract/` exercise:
 
-## Planned event/schema contracts
+- FastAPI routing;
+- dependency injection;
+- authentication requirements;
+- Pydantic validation;
+- request and response behavior;
+- HTTP status codes;
+- service error mapping;
+- ownership enforcement.
 
-**Status: Planned.** Task 070 is expected to establish machine-readable event
-schemas and their positive/negative validation tests. The proposed
-human-readable material is under `docs/contracts/events/`; target JSON Schema
-paths under `services/shared/schemas/events/` do not exist yet.
+These tests use FastAPI TestClient and replace infrastructure
+dependencies where appropriate.
 
-When event schemas are implemented, tests should validate required fields,
-types, valid examples, rejection cases, and compatibility/versioning rules.
-They should not pretend that a producer or consumer exists merely because a
-proposed document exists.
+FastAPI OpenAPI is the formal machine-readable HTTP contract.
 
-## Boundaries
+Task API semantics are documented in
+[Tasks API](../../api/tasks.md).
 
-A contract test:
+## Event Contracts
 
-- does not use real PostgreSQL or Kafka when validating only the adapter/schema;
-- does not replace unit tests for service business logic;
-- does not replace integration tests for real persistence;
-- verifies stable behavior at a module/service boundary.
+Machine-readable event contracts are located in:
 
-Not every contract must be a standalone external schema artifact: implemented
-HTTP contracts are also defined by FastAPI/Pydantic/OpenAPI. Event contracts,
-when implemented, require checked-in schemas because they cross asynchronous
-producer/consumer boundaries.
+`services/shared/schemas/events/`
 
-## Running
+Implemented event types:
+
+- `task.created.v1`;
+- `task.completed.v1`;
+- `email.daily_digest.requested.v1`.
+
+The event contract test module is:
+
+`tests/contract/test_event_schemas.py`
+
+## Validation Technology
+
+Event contract validation uses:
+
+- JSON Schema Draft 2020-12;
+- `jsonschema-rs`;
+- pytest fixtures;
+- pytest parametrization;
+- explicit format validation.
+
+JSON Schema defines structural validation constraints.
+
+Service-level business rules are verified separately.
+
+## Event Contract Test Coverage
+
+The event contract suite verifies:
+
+- schema validity;
+- correct event instances;
+- required fields;
+- missing and null values;
+- event envelope constraints;
+- exact event type and version;
+- entity identifiers;
+- payload data types and values;
+- nested daily digest statistics;
+- undeclared properties;
+- validation error paths.
+
+Negative test scenarios intentionally modify valid event
+instances and verify that the validator rejects them.
+
+Validation error paths are checked to ensure that rejection
+occurs at the expected location.
+
+## Test Isolation
+
+Each mutable event test instance must be isolated from
+the original sample event data.
+
+Changes performed by one test must not affect subsequent tests.
+
+Schemas and validators may be reused when their state remains
+unchanged.
+
+## Running Contract Tests
+
+### Docker-based execution
 
 ```bash
 make test-contract
 ```
-The suite must remain deterministic and database-independent.
+
+### Host-side execution of event schema tests
+
+```bash
+uv run --locked --extra dev --extra api --extra test python -m pytest tests/contract/test_event_schemas.py -v
+```
+
+### Full Regression Suite
+
+```bash
+make test
+```
+
+## Continuous Integration
+
+Database-independent contract tests are included in the
+`checks` job of the CI workflow.
+
+The CI environment installs the required optional dependency
+sets from the project's lockfile.
+
+PostgreSQL integration tests are executed separately.
+
+## Testing Boundaries
+
+Contract tests:
+
+- verify communication and interface boundaries;
+- remain deterministic;
+- do not require a real database or broker;
+- do not replace service business-logic unit tests;
+- do not replace persistence integration tests;
+- do not establish runtime Kafka delivery guarantees.
+
+Future event producers and consumers require additional tests
+for publication, processing, delivery failures, and idempotency.
+
+## Related Documentation
+
+- [Event Contracts](../../contracts/events/README.md)
+- [Local Development](../../architecture/local-development.md)
+- [PostgreSQL Integration Tests](integration_tests.md)

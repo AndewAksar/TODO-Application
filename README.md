@@ -11,23 +11,40 @@
 Реализовано:
 
 - единый FastAPI-сервис `services/api_gateway`;
-- JWT-аутентификация: `POST /auth/register`, `POST /auth/login`, `GET /auth/me`;
+- JWT-аутентификация: `POST /auth/register`, `POST /auth/login`,
+  `GET /auth/me`;
 - повторная проверка пользователя из JWT по PostgreSQL;
 - защищённый user-owned Tasks CRUD: `POST/GET /tasks` и
   `GET/PATCH/DELETE /tasks/{task_id}`;
 - PostgreSQL, SQLAlchemy 2.0 async, asyncpg и Alembic;
-- unit-, HTTP contract- и реальные PostgreSQL integration-тесты;
-- Docker Compose окружение, отдельная тестовая БД и tooling-контейнер;
-- GitHub Actions для текущих code checks, Docker checks и проверки миграций.
+- версионированные контракты доменных и интеграционных событий
+  на основе JSON Schema Draft 2020-12;
+- автоматизированная проверка контрактов событий;
+- unit-, HTTP contract-, event contract- и реальные
+  PostgreSQL integration-тесты;
+- Docker Compose окружение, отдельная тестовая БД
+  и tooling-контейнер;
+- GitHub Actions для проверок кода, тестов, миграций
+  и Docker-окружения;
+- конфигурация публикации API-образов в GHCR и развёртывания.
 
-Kafka, task-domain events, outbox, рабочие scheduler/mailer flows и полноценный
-frontend **запланированы**, но ещё не являются реализованным поведением продукта.
-Наличие Kafka, scheduler и mailer контейнеров не означает, что Tasks CRUD уже
-работает событийно.
+Следующие функциональные этапы:
+
+- Kafka producer в API;
+- Transactional Outbox;
+- Scheduler daily digest;
+- Mailer Kafka consumer;
+- идемпотентность обработки событий;
+- полноценный frontend.
+
+Контракты событий реализованы, однако публикация, доставка
+и потребление событий в Kafka пока не реализованы.
+
+Успешное production-развёртывание на VPS ещё предстоит подтвердить.
 
 ## Текущая архитектура
 
-Планируется:
+Реализованная архитектура:
 
 ```text
 client / Swagger
@@ -56,6 +73,7 @@ Backend намеренно не разделён на отдельные auth/to
 - JWT Bearer authentication;
 - pytest, pytest-asyncio, HTTPX, Ruff, mypy;
 - Docker Compose, Nginx, GitHub Actions;
+- JSON Schema Draft 2020-12, jsonschema-rs;
 - Kafka/Zookeeper как инфраструктурная основа для будущих этапов.
 
 ## Быстрый старт
@@ -84,7 +102,7 @@ make up                 # запустить runtime-окружение
 make down               # остановить окружение и удалить volumes
 make migrate            # применить Alembic к development DB
 make test-unit          # DB-independent unit tests
-make test-contract      # DB-independent HTTP contract tests
+make test-contract      # HTTP and event contract tests
 make test-integration   # real PostgreSQL integration tests
 make test               # полный non-flaky набор, включая integration
 make lint               # Ruff в api-tooling
@@ -98,13 +116,19 @@ make typecheck          # mypy в api-tooling
 ## Тестовые слои
 
 - **Unit:** изолированная бизнес-логика без сети, БД и брокера.
-- **HTTP contract:** FastAPI routing, validation и error mapping с заменёнными
+- **HTTP contract:** маршрутизация FastAPI, валидация,
+  авторизация и обработка ошибок с заменёнными
   инфраструктурными зависимостями.
-- **Integration:** `TaskService` и `TaskRepository` через SQLAlchemy/asyncpg с
-  реальным изолированным PostgreSQL.
+- **Event contract:** проверка структуры доменных
+  и интеграционных событий по JSON Schema.
+- **Integration:** проверка `TaskService` и `TaskRepository`
+  через SQLAlchemy/asyncpg с реальным изолированным PostgreSQL.
 
-Выделенный CI job для PostgreSQL integration-тестов запланирован, но текущие
-workflow ещё не реализуют это разделение корректно.
+В GitHub Actions предусмотрено отдельное выполнение проверок,
+не требующих инфраструктуры, и PostgreSQL integration-тестов.
+
+Контрактные тесты событий не требуют работающей базы данных
+или Kafka.
 
 ## Документация
 
@@ -115,3 +139,6 @@ workflow ещё не реализуют это разделение коррек
 - [ADRs](docs/adr/)
 - [Roadmap будущих этапов](ROADMAP.md)
 - [Исходное техническое задание и его текущие уточнения](TASK.md)
+- [Контракты событий](docs/contracts/events/README.md)
+- [Каталог событий](docs/contracts/events/event-catalog.md)
+- [Task 080 — Domain Event Contracts](docs/tasks/080_domain_event_contracts.md)

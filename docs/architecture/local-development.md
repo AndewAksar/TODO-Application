@@ -83,9 +83,76 @@ Host-side variants are `make test-local`, `test-local-unit`,
 `typecheck-local`. Every local test target requires `DATABASE_URL`; use the
 dedicated test database for integration execution.
 
-## Current CI limitation
+## Domain Event Contract Testing
 
-A dedicated job that provisions `postgres-test`, applies Alembic, and runs the
-PostgreSQL integration marker is planned but not yet implemented. Current
-workflow behavior is documented in `.github/README.md` and must not be treated
-as the target CI separation.
+Domain event schemas are located in:
+
+`services/shared/schemas/events/`
+
+The contract test module is:
+
+`tests/contract/test_event_schemas.py`
+
+The JSON Schema validator is declared in the `test` optional
+dependency set in `pyproject.toml`.
+
+Its version is fixed in `uv.lock`.
+
+### Docker-based execution
+
+After changes to dependencies or files included in the tooling image,
+rebuild the image when necessary:
+
+```bash
+docker compose --profile test build api-tooling
+```
+
+Run the complete contract test suite:
+
+```bash
+make test-contract
+```
+
+### Host-side execution
+
+The domain event schema tests can also be executed directly
+from the repository root:
+
+```bash
+uv run --locked --extra dev --extra api --extra test python -m pytest tests/contract/test_event_schemas.py -v
+```
+
+These schema tests require neither PostgreSQL nor Kafka.
+
+Running pytest through `python -m pytest` makes the repository
+root available for Python module resolution.
+
+### Full Regression Testing
+
+```bash
+make test
+```
+
+The full test target automatically starts the isolated PostgreSQL
+test database, applies Alembic migrations, and executes all
+non-flaky tests.
+
+## Current CI
+
+The [CI workflow](../../.github/workflows/ci.yml) defines:
+
+- `checks`: Ruff lint and format checks, mypy, and database-independent tests
+  (excluding `integration` and `flaky` markers);
+- `integration`: `make test-integration`, which provisions `postgres-test`,
+  applies Alembic migrations, and runs PostgreSQL integration tests against
+  the dedicated `todo_test` database and user;
+- `migration-check`: applies Alembic migrations to a clean development
+  PostgreSQL volume;
+- `docker-smoke`: validates Compose configuration, builds and starts the runtime
+  stack, waits for services, and checks API/Nginx HTTP and unauthenticated access;
+- `publish-image`: publishes the API runtime image to GHCR with the full commit
+  SHA tag, only on pushes to `main` after all four validation jobs succeed.
+
+These are configured responsibilities; successful execution of all jobs was
+not verified during this documentation cleanup. See the
+[CI overview](../../.github/README.md) for workflow details.
