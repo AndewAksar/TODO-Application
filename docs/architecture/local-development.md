@@ -83,6 +83,60 @@ Host-side variants are `make test-local`, `test-local-unit`,
 `typecheck-local`. Every local test target requires `DATABASE_URL`; use the
 dedicated test database for integration execution.
 
+## Domain Event Contract Testing
+
+Domain event schemas are located in:
+
+`services/shared/schemas/events/`
+
+The contract test module is:
+
+`tests/contract/test_event_schemas.py`
+
+The JSON Schema validator is declared in the `test` optional
+dependency set in `pyproject.toml`.
+
+Its version is fixed in `uv.lock`.
+
+### Docker-based execution
+
+After changes to dependencies or files included in the tooling image,
+rebuild the image when necessary:
+
+```bash
+docker compose --profile test build api-tooling
+```
+
+Run the complete contract test suite:
+
+```bash
+make test-contract
+```
+
+### Host-side execution
+
+The domain event schema tests can also be executed directly
+from the repository root:
+
+```bash
+uv run --locked --extra dev --extra api --extra test python -m pytest tests/contract/test_event_schemas.py -v
+```
+
+These schema tests require neither PostgreSQL nor Kafka.
+
+Running pytest through `python -m pytest` makes the repository
+root available for Python module resolution.
+
+### Full Regression Testing
+
+```bash
+make test
+```
+
+The full test target automatically starts the isolated PostgreSQL
+test database, applies Alembic migrations, and executes all
+non-flaky tests.
+
 ## Current CI
 
 The [CI workflow](../../.github/workflows/ci.yml) defines:

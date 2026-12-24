@@ -24,7 +24,8 @@ historical implementation records, and future plans.
 - [Task 070 — CI/CD Pipeline Foundation](tasks/070_ci_cd_pipeline_foundation.md) —
   In Progress; deployment configuration exists, successful production deployment
   is not confirmed.
-- [Task 080 — Domain Event Contracts](tasks/080_domain_event_contracts.md) — Planned.
+- [Task 080 — Domain Event Contracts](tasks/080_domain_event_contracts.md) —
+  Implementation complete; PR verification pending.
 
 Task documents preserve implementation history. They do not replace current
 architecture or API documentation.
@@ -65,14 +66,18 @@ redirects to the canonical `runbooks/jwt/` guides.
 
 ## Contracts
 
-- [Planned Kafka event contracts](contracts/events/README.md)
-- [Planned event catalog](contracts/events/event-catalog.md)
-- [Event compatibility rules](contracts/events/rules.md)
-- [Planned topic layout](contracts/events/topics.md)
+## Contracts
 
-Task 080 is planned to supply machine-readable event contracts and contract
-tests. Runtime producers and consumers belong to subsequent tasks and are not
-yet implemented.
+- [Event contracts](contracts/events/README.md)
+- [Implemented event catalog](contracts/events/event-catalog.md)
+- [Event compatibility and validation rules](contracts/events/rules.md)
+- [Planned Kafka topic layout](contracts/events/topics.md)
+
+Task 080 establishes versioned, machine-readable JSON Schema
+event contracts and automated contract tests.
+
+Runtime producers, consumers, and Kafka event processing belong
+to subsequent implementation tasks.
 
 ## Roadmap and historical specifications
 

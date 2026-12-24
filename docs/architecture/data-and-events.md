@@ -34,15 +34,68 @@ own write transaction completion: successful create/update/delete operations
 commit and SQLAlchemy failures roll back. Read methods do not commit. All
 individual-task repository lookups include both task ID and owner ID.
 
-## Planned event model
+## Current event contract model
 
-**Status: Planned.** Task-domain Kafka publishing, outbox delivery, scheduler
-production, mailer consumption, and machine-readable event schemas are not yet
-implemented.
+Versioned event contracts are implemented as JSON Schema
+Draft 2020-12 artifacts.
 
-The proposed event design uses UUID `event_id` values as idempotency keys. This
-does not change the accepted integer strategy for User and Task entity IDs.
-The intended human-readable contracts are under `docs/contracts/events/`.
-Their target machine-readable location is
-`services/shared/schemas/events/`, which does not exist yet and is expected to
-be addressed by Task 080.
+The following event types are defined:
+
+- `task.created.v1`;
+- `task.completed.v1`;
+- `email.daily_digest.requested.v1`.
+
+Each event contains a common envelope:
+
+- `event_id` — UUID string;
+- `type` — versioned event type;
+- `occurred_at` — event occurrence timestamp;
+- `payload` — event-specific data.
+
+Event identifiers are independent of User and Task identifiers.
+
+The accepted integer primary key strategy for database entities
+remains unchanged.
+
+Machine-readable contracts are located in:
+
+`services/shared/schemas/events/`
+
+Human-readable contracts and semantic rules are documented in
+[Event Contracts](../contracts/events/README.md).
+
+## Event Validation
+
+JSON Schema defines event structure, required fields,
+data types, formats, and value constraints.
+
+Automated contract tests verify valid and invalid event instances
+using `jsonschema-rs`.
+
+Business rules involving persisted state or relationships between
+field values remain the responsibility of application services.
+
+Runtime event validation is not implemented yet.
+
+## Planned Event Processing
+
+PostgreSQL remains the persistent source of truth.
+
+Future event-driven communication will introduce:
+
+- API Kafka producer;
+- transactional outbox;
+- Scheduler event production;
+- Mailer event consumption;
+- consumer idempotency.
+
+Scheduler will be responsible for generating daily digest requests.
+
+Mailer will be responsible for processing those requests and
+delivering email messages.
+
+Kafka will provide asynchronous event communication between
+application services.
+
+The existence of event contracts does not imply that event
+production, delivery, or consumption is operational.
